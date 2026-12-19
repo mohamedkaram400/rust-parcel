@@ -1,0 +1,5 @@
+
+# Before pull request
+cargo test
+cargo fmt
+cargo clippy
