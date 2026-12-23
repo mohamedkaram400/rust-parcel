@@ -3,3 +3,8 @@
 cargo test
 cargo fmt
 cargo clippy
+
+
+
+# Install packages
+cargo add laravel-rust-api-tokens
