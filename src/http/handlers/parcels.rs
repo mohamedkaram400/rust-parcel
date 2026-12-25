@@ -1,8 +1,9 @@
-use crate::models::{Parcel};
+use crate::models::{Parcel, User};
 use laravel::http::{Created, Json};
 use laravel::model::{create, update};
 use laravel::prelude::Valid;
-// use laravel::auth::Authenticated;
+use laravel::prelude::*;
+use laravel::str;
 
 #[laravel::input(fills = Parcel)]
 #[validate(anyone)]
@@ -34,10 +35,10 @@ pub struct UpdateParcel {
 
 
 pub async fn index(
-    // Authenticated(user): Authenticated<User>,
+    Authenticated(user): Authenticated<User>,
 ) -> laravel::Result<Json<laravel::pagination::Paginator<Parcel>>> {
     let parcels = Parcel::query()
-        // .filter(Parcel::user_id.eq(user.id))
+        .filter(Parcel::user_id.eq(user.id))
         .order_by(Parcel::id.desc())
         .paginate(15)
         .await?;
@@ -46,11 +47,11 @@ pub async fn index(
 }
 
 pub async fn store(
-    // Authenticated(user): Authenticated<User>,
+    Authenticated(user): Authenticated<User>,
     Valid(form): Valid<StoreParcel>,
 ) -> laravel::Result<Created<Parcel>> {
     let parcel = create!(Parcel {
-        // user_id: user.id,
+        user_id: user.id,
         tracking_code: tracking_code(),
         ..form
     })
