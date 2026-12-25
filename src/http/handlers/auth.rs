@@ -1,34 +1,13 @@
-use laravel::hash::{self, Password};
+use laravel::hash;
 use laravel::model::{create, update};
 use laravel::http::Created;
 use laravel::prelude::*;
 use serde_json::json;
 use laravel::str;
+use crate::http::requests::auth::{Login, Register};
 
 use crate::http::guards::hash_token;
 use crate::models::User;
-#[laravel::input]
-#[validate(anyone)]
-pub struct Register {
-    #[validate(required, max_length(255))]
-    pub name: String,
-    #[transform(lowercase)]
-    #[validate(required, email, unique(User::email))]
-    pub email: String,
-    #[validate(required, password, min_length(10),
-        regex(r"[^A-Za-z0-9]"))]
-    pub password: Password,
-}
-
-#[laravel::input]
-#[validate(anyone)]
-pub struct Login {
-    #[transform(lowercase)]
-    #[validate(required, email)]
-    pub email: String,
-    #[validate(required)]
-    pub password: Password,
-}
 
 pub async fn register(Valid(form): Valid<Register>) -> laravel::Result<Created<serde_json::Value>> {
     let user = create!(User {

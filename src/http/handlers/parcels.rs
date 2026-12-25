@@ -3,40 +3,9 @@ use laravel::http::{Created, Json};
 use laravel::model::{create, update};
 use laravel::prelude::Valid;
 use laravel::prelude::*;
-use laravel::str;
+use crate::http::requests::parcels::{StoreParcel, UpdateParcel};
 
-#[laravel::input(fills = Parcel)]
-#[validate(anyone)]
-pub struct StoreParcel {
-    #[validate(required, max_length(255))]
-    receiver_name: String,
-    #[validate(required)]
-    user_id: u64,
-    #[transform(lowercase)]
-    #[validate(required, email)]
-    receiver_email: String,
-    #[validate(required, max_length(255))]
-    destination: String,
-}
-
-#[laravel::input(fills = Parcel)]
-#[validate(anyone)]
-pub struct UpdateParcel {
-    #[validate(required)]
-    receiver_name: String,
-    #[validate(required)]
-    user_id: u64,
-    #[transform(lowercase)]
-    #[validate(required, email)]
-    receiver_email: String,
-    #[validate(required, max_length(255))]
-    destination: String,
-}
-
-
-pub async fn index(
-    Authenticated(user): Authenticated<User>,
-) -> laravel::Result<Json<laravel::pagination::Paginator<Parcel>>> {
+pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<laravel::pagination::Paginator<Parcel>>> {
     let parcels = Parcel::query()
         .filter(Parcel::user_id.eq(user.id))
         .order_by(Parcel::id.desc())
@@ -46,10 +15,7 @@ pub async fn index(
     Ok(Json(parcels))
 }
 
-pub async fn store(
-    Authenticated(user): Authenticated<User>,
-    Valid(form): Valid<StoreParcel>,
-) -> laravel::Result<Created<Parcel>> {
+pub async fn store(Authenticated(user): Authenticated<User>, Valid(form): Valid<StoreParcel>) -> laravel::Result<Created<Parcel>> {
     let parcel = create!(Parcel {
         user_id: user.id,
         tracking_code: tracking_code(),
