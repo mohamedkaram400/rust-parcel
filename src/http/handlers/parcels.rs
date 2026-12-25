@@ -1,9 +1,10 @@
 use crate::models::{Parcel, User};
 use laravel::http::{Created, Json};
-use laravel::model::{create, update};
+use laravel::model::{update};
 use laravel::prelude::Valid;
 use laravel::prelude::*;
 use crate::http::requests::parcels::{StoreParcel, UpdateParcel};
+use crate::services::parcel_service;
 
 pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<laravel::pagination::Paginator<Parcel>>> {
     let parcels = Parcel::query()
@@ -16,12 +17,7 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
 }
 
 pub async fn store(Authenticated(user): Authenticated<User>, Valid(form): Valid<StoreParcel>) -> laravel::Result<Created<Parcel>> {
-    let parcel = create!(Parcel {
-        user_id: user.id,
-        tracking_code: tracking_code(),
-        ..form
-    })
-    .await?;
+    let parcel = parcel_service::store(user.id, form).await?;
 
     Ok(Created(parcel))
 }
@@ -46,9 +42,3 @@ pub async fn delete(parcel: Parcel) -> laravel::Result<String> {
 }
 
 
-
-
-// Helpers
-fn tracking_code() -> String {
-    format!("PCL-{}", laravel::str::random(10).to_uppercase())
-}

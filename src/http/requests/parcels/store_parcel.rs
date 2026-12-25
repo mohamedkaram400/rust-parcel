@@ -5,8 +5,6 @@ use crate::models::Parcel;
 pub struct StoreParcel {
     #[validate(required, max_length(255))]
     receiver_name: String,
-    #[validate(required)]
-    user_id: u64,
     #[transform(lowercase)]
     #[validate(required, email)]
     receiver_email: String,
