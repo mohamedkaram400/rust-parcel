@@ -18,7 +18,7 @@ pub async fn store(Authenticated(user): Authenticated<User>, mut parcel: Parcel,
 
     update!(parcel {status: &event.status}).await?;
 
-    Ok(Created((event)))
+    Ok(Created(event))
 }
 
 pub async fn show(Params(code): Params<String>) -> laravel::Result<Json<serde_json::Value>> {
