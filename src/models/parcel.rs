@@ -1,5 +1,6 @@
 use crate::models::{TrackingEvent, User};
 use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
+use laravel::auth::policy;
 
 #[model]
 pub struct Parcel {
@@ -32,4 +33,26 @@ impl ParcelFactory {
             destination: format!("{}, {}", fake.street_address(), fake.city()),
         })
     }
+}
+
+
+
+// Policy
+
+pub struct ParcelPolicy;
+
+#[policy]
+impl ParcelPolicy {
+    pub fn view(user: &User, parcel: &Parcel) -> bool {
+        user.id == parcel.user_id
+    }
+
+    pub fn update(user: &User, parcel: &Parcel) -> bool {
+        user.id == parcel.user_id
+    }
+
+    pub fn delete(user: &User, parcel: &Parcel) -> bool {
+        user.id == parcel.user_id
+    }
+
 }

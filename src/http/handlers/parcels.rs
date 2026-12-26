@@ -1,10 +1,10 @@
-use crate::models::{Parcel, User};
+use crate::models::{Parcel, ParcelPolicy, User};
 use laravel::http::{Created, Json};
 use laravel::model::{update};
-use laravel::prelude::Valid;
 use laravel::prelude::*;
 use crate::http::requests::parcels::{StoreParcel, UpdateParcel};
 use crate::services::parcel_service;
+use serde_json::json;
 
 pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Json<laravel::pagination::Paginator<Parcel>>> {
     let parcels = Parcel::query()
@@ -22,11 +22,14 @@ pub async fn store(Authenticated(user): Authenticated<User>, Valid(form): Valid<
     Ok(Created(parcel))
 }
 
-pub async fn show(parcel: Parcel) -> Json<Parcel> {
-    Json(parcel)
+pub async fn show(Authenticated(user): Authenticated<User>, parcel: Parcel) -> laravel::Result<Json<Parcel>> {
+    user.authorize(ParcelPolicy::view, &parcel).await?;
+    Ok(Json(parcel))
 }
 
-pub async fn update(mut parcel: Parcel, Valid(form): Valid<UpdateParcel>) -> laravel::Result<Json<Parcel>> {
+pub async fn update(Authenticated(user): Authenticated<User>, mut parcel: Parcel, Valid(form): Valid<UpdateParcel>) -> laravel::Result<Json<Parcel>> {
+    user.authorize(ParcelPolicy::update, &parcel).await?;
+
     update!(parcel {
         ..form
     })
@@ -35,10 +38,14 @@ pub async fn update(mut parcel: Parcel, Valid(form): Valid<UpdateParcel>) -> lar
     Ok(Json(parcel))
 }
 
-pub async fn delete(parcel: Parcel) -> laravel::Result<String> {
+pub async fn delete(Authenticated(user): Authenticated<User>, parcel: Parcel) -> laravel::Result<Json<serde_json::Value>> {
+    user.authorize(ParcelPolicy::delete, &parcel).await?;
+
     parcel.delete().await?;
 
-    Ok("Parcel deleted successfully" . to_string())
+    Ok(Json(json!({
+        "message": "Parcel deleted successfully"
+    })))
 }
 
 
